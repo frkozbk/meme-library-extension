@@ -93,7 +93,14 @@ async function saveMedia(connection: Connection, request: Extract<SaveRequest, {
   const last = links[links.length - 1];
   if (!last) throw new AppError("refused", "This file could not be read from the page. Try opening it in its own tab and saving it there.");
   try {
-    return await withLibrary((libraryId) => importLink(connection, { url: last, libraryId }));
+    return await withLibrary((libraryId) =>
+      importLink(connection, {
+        url: last,
+        libraryId,
+        pageUrl: isWebLink(request.pageUrl) ? request.pageUrl : undefined,
+        hint: request.pageTitle ? { title: request.pageTitle.slice(0, 300) } : undefined,
+      }),
+    );
   } catch (error) {
     if (error instanceof AppError && error.code === "refused") {
       throw new AppError("refused", `The site would not hand over this file. ${error.message}`, error.status);

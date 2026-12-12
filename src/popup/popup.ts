@@ -2,7 +2,7 @@
 // saves, and a small settings area. It is one of the extension's own pages, so
 // it may read the stored connection and talk to the app directly.
 
-import { AppError, loadMe, loadThumbnail } from "../shared/app-api";
+import { AppError, loadMe, loadThumbnail, removeOwnConnection } from "../shared/app-api";
 import { api, ask } from "../shared/browser";
 import { PRODUCT_NAME } from "../shared/config";
 import { normalizeAppUrl } from "../shared/links";
@@ -143,12 +143,16 @@ async function saveAddress(raw: string): Promise<void> {
 }
 
 async function disconnect(): Promise<void> {
+  // The app forgets this browser's token too; if it cannot be reached, the token is only forgotten here.
+  const removed = await removeOwnConnection({ appUrl: state.appUrl, token: state.token, tokenId: null });
   await forgetAccount();
   await readStored();
   state.view = "main";
   state.notice = {
     tone: "info",
-    text: `Disconnected. The connection is still listed in ${PRODUCT_NAME} under Settings; remove it there too if you no longer need it.`,
+    text: removed
+      ? `Disconnected. This browser can no longer save to your library.`
+      : `Disconnected here. ${PRODUCT_NAME} could not be reached, so the connection is still listed there under Settings; remove it there too.`,
   };
   render();
 }

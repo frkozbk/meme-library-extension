@@ -103,10 +103,31 @@ export function uploadFile(connection: Connection, file: Blob, name: string, det
 /** Asks the app to fetch a link itself: a post, a video page, or a file the extension could not download. */
 export async function importLink(
   connection: Connection,
-  body: { url: string; libraryId: string | null; hint?: ImportHint },
+  body: { url: string; libraryId: string | null; hint?: ImportHint; pageUrl?: string },
 ): Promise<SaveResult[]> {
   const result = await json<ImportResult>(connection, "/api/memes/import", { method: "POST", json: body, timeoutMs: 120_000 });
   return result.results;
+}
+
+/**
+ * Removes this browser's own connection in the app, so the token stops working everywhere.
+ * Returns false when the app could not be reached; the token is then only forgotten here.
+ */
+export async function removeOwnConnection(connection: Connection): Promise<boolean> {
+  if (!connection.token) return false;
+  try {
+    const response = await fetch(`${connection.appUrl}/api/tokens/current`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${connection.token}` },
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    // 401 means the connection was already removed in the app.
+    return response.ok || response.status === 401;
+  } catch {
+    return false;
+  }
 }
 
 export async function setKeywords(
