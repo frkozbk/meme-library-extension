@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Instagram</title>
+    <!-- A stand-in for a post's own page on Instagram, trimmed from what instagram.com served to signed-out
+         visitors on 2026-12-12: no <article>, a carousel as ul > li, comments that link back to the post,
+         and a grid of other posts below. Class names (scrambled on the real site) are left out. -->
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Instagram" />
+    <meta property="og:title" content="Meme Tester on Instagram: &quot;Monday again. Scroll for the second one.&quot;" />
+    <meta property="og:image" content="{{COVER}}" />
+    <meta property="og:url" content="https://www.instagram.com/memetester/p/MLfake00001/" />
+    <meta property="og:description" content="1M likes, 6,016 comments - memetester on December 7, 2026: &quot;Monday again. Scroll for the second one.&quot;" />
+    <style>
+      body { margin: 0; background: #fff; color: #000; font: 14px/18px system-ui, sans-serif; }
+      main { width: 935px; margin: 24px auto; }
+      .post { display: flex; border: 1px solid #dbdbdb; }
+      .stage { position: relative; width: 480px; height: 600px; overflow: hidden; }
+      ul { display: flex; margin: 0; padding: 0; list-style: none; }
+      li { position: relative; width: 480px; height: 600px; flex: none; }
+      li img { width: 480px; height: 600px; object-fit: cover; display: block; }
+      .veil { position: absolute; inset: 0; }
+      .side { flex: 1; padding: 14px; }
+      .side img { width: 32px; height: 32px; border-radius: 50%; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 24px; }
+      .grid a { position: relative; display: block; aspect-ratio: 1; }
+      .grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      button { all: unset; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main role="main">
+      <div tabindex="-1">
+        <div class="post">
+          <div class="stage">
+            <div role="presentation">
+              <ul>
+                <li tabindex="-1">
+                  <div role="button" tabindex="-1">
+                    <img src="{{PHOTO_1}}" alt="Photo by Meme Tester on December 07, 2026. May be an image of text." crossorigin="anonymous" />
+                    <div class="veil"></div>
+                  </div>
+                  <button type="button"><svg role="img" aria-label="Tags" width="12" height="12"></svg></button>
+                  <a role="link" href="/buildbot/" tabindex="-1"><span>buildbot</span></a>
+                </li>
+                <li tabindex="-1">
+                  <div role="button" tabindex="-1">
+                    <img src="{{PHOTO_2}}" alt="Photo by Meme Tester on December 07, 2026. May be an image of text." crossorigin="anonymous" />
+                    <div class="veil"></div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <button aria-label="Next" style="position: absolute; right: 8px; top: 290px; width: 26px; height: 26px; border-radius: 50%; background: #fff"></button>
+          </div>
+          <div class="side">
+            <div>
+              <span role="link" tabindex="-1"><img src="https://scontent.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_n.jpg?stp=dst-jpg_s150x150" alt="memetester's profile picture" crossorigin="anonymous" /></span>
+              <span dir="auto"><a role="link" href="/memetester/" tabindex="0"><span dir="auto">memetester</span></a></span>
+              <div role="button" tabindex="0"><svg role="img" aria-label="More options" width="24" height="24"></svg></div>
+            </div>
+            <div>
+              <a role="link" href="/memetester/" tabindex="0"><img src="https://scontent.cdninstagram.com/v/t51.2885-19/29090066_159271188110124_n.jpg?stp=dst-jpg_s150x150" alt="memetester's profile picture" crossorigin="anonymous" /></a>
+              <span dir="auto"><a role="link" href="/memetester/" tabindex="0"><span dir="auto">memetester</span></a><time datetime="2026-12-07T20:31:13.000Z">4d</time></span>
+              <span>Monday again. Scroll for the second one.</span>
+            </div>
+            <div>
+              <a role="link" href="/somefan/" tabindex="0"><img src="https://scontent.cdninstagram.com/v/t51.82787-19/809026864_18021127400859446_n.jpg?stp=dst-jpg_s150x150" alt="somefan's profile picture" crossorigin="anonymous" /></a>
+              <span dir="auto"><a role="link" href="/somefan/" tabindex="0"><span dir="auto">somefan</span></a></span>
+              <span dir="auto"><a role="link" href="/p/MLfake00001/c/17910340056600270/" tabindex="0"><time datetime="2026-12-12T19:59:45.000Z">7m</time></a></span>
+              <span dir="auto">so true</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- More posts from the same account: each thumbnail is wrapped in the link to its post. -->
+        <div class="grid">
+          <a role="link" href="/memetester/p/MLfake00002/" tabindex="0">
+            <img src="{{PHOTO_3}}" alt="Photo by Meme Tester on December 05, 2026." crossorigin="anonymous" />
+            <div class="veil"></div>
+          </a>
+          <a role="link" href="/memetester/reel/MLfake00003/" tabindex="0">
+            <img src="{{PHOTO_4}}" alt="Video by Meme Tester" crossorigin="anonymous" />
+            <div class="veil"></div>
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

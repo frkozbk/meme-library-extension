@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meme Tester on X</title>
+    <!-- A stand-in for X's older layout (the one with data-testid attributes that X used for years, and may still
+         serve to some people). Written from that well-known structure; class names are left out. -->
+    <style>
+      body { margin: 0; background: #fff; color: #0f1419; font: 15px/20px system-ui, sans-serif; }
+      main { width: 600px; margin: 0 auto; }
+      article { padding: 12px 16px; border-bottom: 1px solid #eff3f4; }
+      a { color: #1d9bf0; text-decoration: none; }
+      [data-testid="Tweet-User-Avatar"] img { width: 40px; height: 40px; border-radius: 50%; }
+      [data-testid="tweetPhoto"] img { width: 250px; height: 180px; object-fit: cover; border-radius: 16px; display: block; }
+      [role="group"] { display: flex; justify-content: space-between; margin-top: 12px; color: #536471; }
+      [role="group"] button { all: unset; display: inline-flex; align-items: center; height: 34px; gap: 4px; cursor: pointer; }
+      [role="group"] svg { width: 18.75px; height: 18.75px; border: 1.5px solid currentColor; border-radius: 5px; box-sizing: border-box; }
+      div[role="link"] { margin-top: 12px; padding: 12px; border: 1px solid #cfd9de; border-radius: 16px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 1. Two photos, an emoji in the name and in the words. -->
+      <article aria-labelledby="id__1 id__2" role="article" tabindex="0" data-testid="tweet">
+        <div>
+          <div data-testid="Tweet-User-Avatar">
+            <div><a href="/memetester" role="link" tabindex="-1"><div><img alt="" draggable="true" src="{{AVATAR}}" /></div></a></div>
+          </div>
+          <div>
+            <div data-testid="User-Name">
+              <div>
+                <div>
+                  <a href="/memetester" role="link">
+                    <div>
+                      <div dir="ltr"><span><span>Meme Tester</span><img alt="🚀" draggable="false" src="https://abs-0.twimg.com/emoji/v2/svg/1f680.svg" width="16" height="16" /></span></div>
+                      <div dir="ltr"><svg aria-label="Verified account" role="img"></svg></div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+              <div>
+                <div>
+                  <div><a href="/memetester" role="link" tabindex="-1"><div dir="ltr"><span>@memetester</span></div></a></div>
+                  <div dir="ltr" aria-hidden="true"><span>·</span></div>
+                  <div><a href="/memetester/status/9900000000000001001" dir="ltr" aria-label="Mar 3" role="link"><time datetime="2025-03-03T10:00:00.000Z">Mar 3</time></a></div>
+                </div>
+              </div>
+            </div>
+            <div dir="auto" lang="en" data-testid="tweetText"><span>When the build passes on the first try </span><img alt="😂" draggable="false" src="https://abs-0.twimg.com/emoji/v2/svg/1f602.svg" width="16" height="16" /><span> </span><a dir="ltr" href="/hashtag/monday?src=hashtag_click" role="link">#monday</a></div>
+            <div>
+              <div>
+                <div>
+                  <a href="/memetester/status/9900000000000001001/photo/1" role="link"><div data-testid="tweetPhoto"><div style="background-image: none"></div><img alt="Image" draggable="true" src="{{PHOTO_1}}" /></div></a>
+                </div>
+                <div>
+                  <a href="/memetester/status/9900000000000001001/photo/2" role="link"><div data-testid="tweetPhoto"><div style="background-image: none"></div><img alt="Image" draggable="true" src="{{PHOTO_2}}" /></div></a>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div aria-label="12 replies, 3 reposts, 45 likes, 6 bookmarks, 1000 views" role="group" id="id__3">
+                <div><button aria-label="12 Replies. Reply" role="button" data-testid="reply" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div><div><span>12</span></div></div></button></div>
+                <div><button aria-label="3 reposts. Repost" role="button" data-testid="retweet" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div><div><span>3</span></div></div></button></div>
+                <div><button aria-label="45 Likes. Like" role="button" data-testid="like" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div><div><span>45</span></div></div></button></div>
+                <div><a href="/memetester/status/9900000000000001001/analytics" aria-label="1000 views. View post analytics" role="link"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div><div><span>1K</span></div></div></a></div>
+                <div><button aria-label="Bookmark" role="button" data-testid="bookmark" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div>
+                <div><div><button aria-label="Share post" role="button" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. A video (its file is streamed) on top of a quoted post with a photo. -->
+      <article aria-labelledby="id__4 id__5" role="article" tabindex="0" data-testid="tweet">
+        <div>
+          <div data-testid="Tweet-User-Avatar">
+            <div><a href="/memetester" role="link" tabindex="-1"><div><img alt="" draggable="true" src="{{AVATAR}}" /></div></a></div>
+          </div>
+          <div>
+            <div data-testid="User-Name">
+              <div><div><a href="/memetester" role="link"><div><div dir="ltr"><span><span>Meme Tester</span></span></div></div></a></div></div>
+              <div>
+                <div>
+                  <div><a href="/memetester" role="link" tabindex="-1"><div dir="ltr"><span>@memetester</span></div></a></div>
+                  <div><a href="/memetester/status/9900000000000001002" dir="ltr" aria-label="Mar 4" role="link"><time datetime="2025-03-04T10:00:00.000Z">Mar 4</time></a></div>
+                </div>
+              </div>
+            </div>
+            <div dir="auto" lang="en" data-testid="tweetText"><span>Watch until the end</span></div>
+            <div>
+              <div data-testid="videoPlayer">
+                <div data-testid="videoComponent">
+                  <video preload="none" playsinline="" poster="https://pbs.twimg.com/ext_tw_video_thumb/9001/pu/img/still.jpg" src="blob:https://x.com/11111111-2222-3333-4444-555555555555"></video>
+                </div>
+              </div>
+            </div>
+            <div role="link" tabindex="0">
+              <div>
+                <div data-testid="User-Name">
+                  <div><div dir="ltr"><span><span>Other Person</span></span></div></div>
+                  <div><div dir="ltr"><span>@otherperson</span></div><time datetime="2025-03-01T10:00:00.000Z">Mar 1</time></div>
+                </div>
+                <div dir="auto" lang="en" data-testid="tweetText"><span>The original joke</span></div>
+                <div data-testid="tweetPhoto"><img alt="Image" draggable="true" src="{{QUOTED_PHOTO}}" /></div>
+              </div>
+            </div>
+            <div>
+              <div aria-label="1 reply, 2 reposts, 3 likes" role="group" id="id__6">
+                <div><button aria-label="1 Reply. Reply" role="button" data-testid="reply" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div>
+                <div><button aria-label="2 reposts. Repost" role="button" data-testid="retweet" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div>
+                <div><button aria-label="3 Likes. Like" role="button" data-testid="like" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div>
+                <div><button aria-label="Bookmark" role="button" data-testid="bookmark" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div>
+                <div><div><button aria-label="Share post" role="button" type="button"><div dir="ltr"><div><svg viewBox="0 0 24 24" aria-hidden="true"></svg></div></div></button></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

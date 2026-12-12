@@ -1,0 +1,145 @@
+/* The save button that sits among a site's own buttons (X's action row,
+   YouTube's title and Shorts bar). Each one has its own closed shadow root, so
+   the site's styles do not apply. It is drawn to look at home on the site:
+   the site's own text colour, size and shape, with our mark as the icon. */
+
+:host {
+  /* Set from the page when the button is added. */
+  --ml-color: currentColor;
+  --ml-accent: #d4f24a;
+  --ml-tint: rgb(212 242 74 / 0.14);
+  --ml-on-solid: #151a05;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ml-accent);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- X: a round icon button like reply, repost and like ---------- */
+
+.x {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--ml-color);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.x svg {
+  width: 18.75px;
+  height: 18.75px;
+}
+
+.x:hover,
+.x[data-state="saved"] {
+  color: var(--ml-accent);
+}
+
+.x:hover {
+  background: var(--ml-tint);
+}
+
+/* ---------- YouTube: a pill next to the title ---------- */
+
+.yt {
+  height: 36px;
+  gap: 6px;
+  padding: 0 16px 0 12px;
+  border-radius: 18px;
+  background: var(--ml-fill);
+  color: var(--ml-color);
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 36px;
+  white-space: nowrap;
+  transition: background-color 100ms;
+}
+
+.yt svg {
+  width: 20px;
+  height: 20px;
+}
+
+.yt:hover {
+  background: var(--ml-fill-hover);
+}
+
+.yt[data-state="saved"] svg {
+  color: var(--ml-accent);
+}
+
+/* ---------- YouTube Shorts: a round button with a small label, like the ones beside the video ---------- */
+
+.shorts {
+  display: flex;
+  width: 48px;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ml-color);
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.shorts .disc {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ml-fill);
+  transition: background-color 100ms;
+}
+
+.shorts:hover .disc {
+  background: var(--ml-fill-hover);
+}
+
+.shorts svg {
+  width: 24px;
+  height: 24px;
+}
+
+.shorts[data-state="saved"] svg {
+  color: var(--ml-accent);
+}

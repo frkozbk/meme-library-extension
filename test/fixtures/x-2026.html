@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meme Tester (@memetester) / X</title>
+    <!-- A stand-in for X's timeline, trimmed from the markup x.com served to signed-out visitors on 2026-12-12.
+         Structure, roles, ids and link shapes are kept; class names are simplified. {{…}} are filled in by the tests. -->
+    <style>
+      body { margin: 0; background: #000; color: #e7e9ea; font: 15px/20px system-ui, sans-serif; }
+      main { width: 600px; margin: 0 auto; border-left: 1px solid #2f3336; border-right: 1px solid #2f3336; }
+      article { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-bottom: 1px solid #2f3336; }
+      article article { padding: 12px; border: 1px solid #2f3336; border-radius: 16px; }
+      a { color: #1d9bf0; text-decoration: none; }
+      .flex { display: flex; align-items: center; } .gap { gap: 8px; } .col { flex-direction: column; align-items: stretch; } .grow { flex: 1; min-width: 0; }
+      .muted { color: #71767b; } .bold { font-weight: 700; color: #e7e9ea; }
+      button { all: unset; cursor: pointer; }
+      svg { width: 16px; height: 16px; }
+      [id^="base-ui-"] { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+      [id$="-author"] { display: flex; align-items: center; gap: 6px; }
+      [id$="-author"] > span { display: flex; align-items: center; gap: 4px; }
+      [id$="-author"] img, article article img[width] { border-radius: 50%; }
+      .x-avatar img { width: 40px; height: 40px; border-radius: 50%; display: block; object-fit: cover; }
+      .media { position: relative; margin-top: 8px; border-radius: 16px; overflow: hidden; }
+      .media > video { height: 260px; background: #16181c; }
+      .slides { display: flex; gap: 2px; }
+      .slide { position: relative; flex: 1; height: 230px; }
+      .slide img, .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      [data-slot="xds-button"], [data-slot="xds-menu-trigger"] { color: #71767b; }
+      .cover { position: absolute; inset: 0; z-index: 10; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .counts { display: flex; align-items: center; justify-content: space-between; margin: 8px -8px 0; height: 20px; color: #71767b; }
+      .counts .cell { flex: 1; min-width: 0; }
+      .counts .tail { display: flex; flex-shrink: 0; align-items: center; }
+      .counts button { all: unset; display: inline-flex; align-items: center; height: 36px; padding: 0 10px; gap: 4px; font-size: 13px; cursor: pointer; }
+      .counts svg { width: 18.75px; height: 18.75px; border: 1.5px solid currentColor; border-radius: 5px; box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- 1. A post with two photos (pinned). -->
+      <article role="none">
+        <div id="p1-social" class="muted"><span>Pinned</span></div>
+        <div class="flex gap">
+          <div><div class="relative"><div class="size-10"></div></div></div>
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="base-ui-p1">
+                <div>
+                  <a href="/memetester" tabindex="-1"><div class="x-avatar"><img src="{{AVATAR}}" alt="@memetester" /></div></a>
+                </div>
+                <div id="p1-author">
+                  <span>
+                    <a href="/memetester"><div dir="auto" class="bold">Meme Tester</div></a>
+                    <div><span role="button" aria-label="Verified account" tabindex="0"><svg role="img" aria-label="Verified account" aria-hidden="true"></svg></span></div>
+                  </span>
+                  <span><a href="/memetester" tabindex="-1"><span dir="ltr" class="muted">@memetester</span></a></span>
+                </div>
+              </div>
+              <span><a href="/memetester/status/9900000000000001001" id="p1-time" class="muted">Dec 7</a></span>
+              <button aria-label="More" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+            </div>
+            <div dir="auto" lang="en">
+              <span id="p1-text"><span>When the build passes on the first try. Thanks </span><span><a href="/buildbot">@buildbot</a></span><span>, see </span><span><a href="https://t.co/abc123">example.com/why</a></span></span>
+            </div>
+            <div id="p1-attachments">
+              <div class="media">
+                <div class="slides">
+                  <div class="slide">
+                    <div><div><div data-slot="xds-context-menu-trigger"><img src="{{PHOTO_1}}" alt="A drawn face on an orange card" /></div></div>
+                      <a href="/memetester/status/9900000000000001001/photo/1" class="cover"><span class="sr-only">View media</span></a>
+                    </div>
+                    <div><span id="p1-alt1" class="sr-only">read image description</span><button type="button" data-slot="xds-button" aria-labelledby="p1-alt1"><span aria-hidden="true">ALT</span></button></div>
+                  </div>
+                  <div class="slide">
+                    <div><div><div data-slot="xds-context-menu-trigger"><img src="{{PHOTO_2}}" alt="A drawn face on a cyan card" /></div></div>
+                      <a href="/memetester/status/9900000000000001001/photo/2" class="cover"><span class="sr-only">View media</span></a>
+                    </div>
+                  </div>
+                </div>
+                <div><button aria-label="Previous media" type="button" data-slot="xds-button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+                <div><button aria-label="Next media" type="button" data-slot="xds-button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+              </div>
+              <div><a href="/memetester/status/9900000000000001001/media_tags">Build Bot and 1 other</a></div>
+            </div>
+            <div>
+              <div role="group" aria-label="7 replies, 6 reposts, 724 likes, 33 bookmarks, 190238 views" id="p1-counts" class="counts">
+                <div class="cell"><button aria-label="7 Replies. Reply" type="button"><span><svg role="img" aria-hidden="true"></svg><span><span dir="ltr">7</span></span></span></button></div>
+                <div class="cell"><button aria-label="6 reposts. Repost" tabindex="0" type="button" aria-pressed="false" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg><span><span dir="ltr">6</span></span></span></button></div>
+                <div class="cell"><button aria-label="724 Likes. Like" type="button" aria-pressed="false"><span><svg role="img" aria-hidden="true"></svg><span><span dir="ltr">724</span></span></span></button></div>
+                <div class="cell"><button aria-label="190238 views. View post analytics" type="button"><span><svg role="img" aria-hidden="true"></svg><span><span dir="ltr">190K</span></span></span></button></div>
+                <div class="tail">
+                  <div><span class="contents"><button aria-label="Bookmark" type="button" aria-pressed="false"><span><svg role="img" aria-hidden="true"></svg></span></button></span></div>
+                  <button aria-label="Share" tabindex="0" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. A post with a streamed video: the player has a blob: address, and its still frame comes from the photo server. -->
+      <article role="none">
+        <div class="flex gap">
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="base-ui-p2">
+                <div><a href="/memetester" tabindex="-1"><div class="x-avatar"><img src="{{AVATAR}}" alt="@memetester" /></div></a></div>
+                <div id="p2-author">
+                  <span><a href="/memetester"><div dir="auto" class="bold">Meme Tester</div></a></span>
+                  <span><a href="/memetester" tabindex="-1"><span dir="ltr" class="muted">@memetester</span></a></span>
+                </div>
+              </div>
+              <span><a href="/memetester/status/9900000000000001002" id="p2-time" class="muted">Dec 11</a></span>
+            </div>
+            <div dir="auto" lang="en"><span id="p2-text"><span>Watch until the end</span></span></div>
+            <div id="p2-attachments">
+              <div class="media">
+                <div role="group" aria-label="Video">
+                  <video src="blob:https://x.com/438ff7e5-347b-470d-9a1d-b4d11a4d97b3" poster="https://pbs.twimg.com/media/VIDSTILL1?format=jpg&amp;name=medium" playsinline=""></video>
+                  <div data-slot="xds-context-menu-trigger">
+                    <button aria-label="Play" tabindex="-1" type="button">
+                      <img src="https://pbs.twimg.com/media/VIDSTILL1?format=jpg&amp;name=medium" alt="Video thumbnail" class="sr-only" />
+                    </button>
+                    <div dir="ltr">
+                      <div role="group" aria-label="Seek slider"><div role="slider" aria-label="Seek slider" tabindex="0"></div></div>
+                      <button aria-label="Play" type="button" data-slot="xds-button"></button>
+                      <button aria-label="Unmute" type="button" data-slot="xds-button"></button>
+                      <button aria-label="Settings" type="button" data-slot="xds-menu-trigger"></button>
+                      <span>00:31</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div role="group" aria-label="163 replies, 656 reposts, 4238 likes, 189 bookmarks, 527927 views" id="p2-counts" class="counts">
+                <div class="cell"><button aria-label="163 Replies. Reply" type="button"><span><svg role="img" aria-hidden="true"></svg><span>163</span></span></button></div>
+                <div class="cell"><button aria-label="656 reposts. Repost" type="button"><span><svg role="img" aria-hidden="true"></svg><span>656</span></span></button></div>
+                <div class="cell"><button aria-label="4238 Likes. Like" type="button"><span><svg role="img" aria-hidden="true"></svg><span>4.2K</span></span></button></div>
+                <div class="cell"><button aria-label="527927 views. View post analytics" type="button"><span><svg role="img" aria-hidden="true"></svg><span>527K</span></span></button></div>
+                <div class="tail">
+                  <div><span class="contents"><button aria-label="Bookmark" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></span></div>
+                  <button aria-label="Share" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. A looping clip ("GIF"): a plain video file with a normal address. -->
+      <article role="none">
+        <div class="flex gap">
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="base-ui-p3">
+                <div><a href="/memetester" tabindex="-1"><div class="x-avatar"><img src="{{AVATAR}}" alt="@memetester" /></div></a></div>
+                <div id="p3-author">
+                  <span><a href="/memetester"><div dir="auto" class="bold">Meme Tester</div></a></span>
+                  <span><a href="/memetester" tabindex="-1"><span dir="ltr" class="muted">@memetester</span></a></span>
+                </div>
+              </div>
+              <span><a href="/memetester/status/9900000000000001003" id="p3-time" class="muted">21h</a></span>
+            </div>
+            <div dir="auto" lang="en"><span id="p3-text"><span>Me refreshing the page</span></span></div>
+            <div id="p3-attachments">
+              <div class="media">
+                <video aria-label="A face sliding from side to side" src="{{CLIP}}" poster="https://pbs.twimg.com/tweet_video_thumb/GIF1?format=jpg&amp;name=large" playsinline=""></video>
+                <div data-slot="xds-context-menu-trigger">
+                  <button aria-label="Play" tabindex="-1" type="button">
+                    <img src="https://pbs.twimg.com/tweet_video_thumb/GIF1?format=jpg&amp;name=large" alt="Video thumbnail" class="sr-only" />
+                  </button>
+                  <div>GIF</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div role="group" aria-label="2 replies, 13 reposts, 85 likes, 6 bookmarks, 7816 views" id="p3-counts" class="counts">
+                <div class="cell"><button aria-label="2 Replies. Reply" type="button"><span><svg role="img" aria-hidden="true"></svg><span>2</span></span></button></div>
+                <div class="cell"><button aria-label="13 reposts. Repost" type="button"><span><svg role="img" aria-hidden="true"></svg><span>13</span></span></button></div>
+                <div class="cell"><button aria-label="85 Likes. Like" type="button"><span><svg role="img" aria-hidden="true"></svg><span>85</span></span></button></div>
+                <div class="cell"><button aria-label="7816 views. View post analytics" type="button"><span><svg role="img" aria-hidden="true"></svg><span>7.8K</span></span></button></div>
+                <div class="tail">
+                  <div><span class="contents"><button aria-label="Bookmark" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></span></div>
+                  <button aria-label="Share" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. A post that quotes another post; the quoted post is an <article> of its own inside. -->
+      <article role="none">
+        <div class="flex gap">
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="base-ui-p4">
+                <div><a href="/memetester" tabindex="-1"><div class="x-avatar"><img src="{{AVATAR}}" alt="@memetester" /></div></a></div>
+                <div id="p4-author">
+                  <span>
+                    <a href="/memetester"><div dir="auto" class="bold">Meme Tester</div></a>
+                    <div><a aria-label="Build Bot" href="/buildbot"><img src="{{AVATAR}}" alt="Build Bot" width="15" height="15" /></a></div>
+                  </span>
+                  <span><a href="/memetester" tabindex="-1"><span dir="ltr" class="muted">@memetester</span></a></span>
+                </div>
+              </div>
+              <span><a href="/memetester/status/9900000000000001004" id="p4-time" class="muted">1h</a></span>
+            </div>
+            <div dir="auto" lang="en"><span id="p4-text"><span>Funny 😂</span></span></div>
+            <div id="p4-attachments">
+              <div role="link" id="p4-quote" tabindex="0" data-slot="embedded-tweet-frame">
+                <a href="/otherperson/status/9900000000000002001" tabindex="-1" class="sr-only"></a>
+                <article>
+                  <div class="flex gap">
+                    <div id="base-ui-q4">
+                      <a href="/otherperson" tabindex="-1"><img src="{{AVATAR}}" alt="@otherperson" width="24" height="24" /></a>
+                      <a href="/otherperson"><div dir="auto" class="bold">Other Person</div></a>
+                      <a href="/otherperson" tabindex="-1"><span dir="ltr" class="muted">@otherperson</span></a>
+                    </div>
+                    <a href="/otherperson/status/9900000000000002001" id="q4-date" class="muted">Dec 9</a>
+                  </div>
+                  <div dir="auto" lang="en"><span>The original joke</span></div>
+                  <div class="media">
+                    <div class="slide">
+                      <div><div><div data-slot="xds-context-menu-trigger"><img src="{{QUOTED_PHOTO}}" alt="Image" /></div></div>
+                        <a href="/otherperson/status/9900000000000002001/photo/1" class="cover"><span class="sr-only">View media</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div>
+              <div role="group" aria-label="691 replies, 1053 reposts, 8802 likes, 487 bookmarks, 805882 views" id="p4-counts" class="counts">
+                <div class="cell"><button aria-label="691 Replies. Reply" type="button"><span><svg role="img" aria-hidden="true"></svg><span>691</span></span></button></div>
+                <div class="cell"><button aria-label="1053 reposts. Repost" type="button"><span><svg role="img" aria-hidden="true"></svg><span>1K</span></span></button></div>
+                <div class="cell"><button aria-label="8802 Likes. Like" type="button"><span><svg role="img" aria-hidden="true"></svg><span>8.8K</span></span></button></div>
+                <div class="cell"><button aria-label="805882 views. View post analytics" type="button"><span><svg role="img" aria-hidden="true"></svg><span>805K</span></span></button></div>
+                <div class="tail">
+                  <div><span class="contents"><button aria-label="Bookmark" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></span></div>
+                  <button aria-label="Share" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Words only. -->
+      <article role="none">
+        <div class="flex gap">
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="base-ui-p5">
+                <div><a href="/memetester" tabindex="-1"><div class="x-avatar"><img src="{{AVATAR}}" alt="@memetester" /></div></a></div>
+                <div id="p5-author">
+                  <span><a href="/memetester"><div dir="auto" class="bold">Meme Tester</div></a></span>
+                  <span><a href="/memetester" tabindex="-1"><span dir="ltr" class="muted">@memetester</span></a></span>
+                </div>
+              </div>
+              <span><a href="/memetester/status/9900000000000001005" id="p5-time" class="muted">3h</a></span>
+            </div>
+            <div dir="auto" lang="en"><span id="p5-text"><span>It works on my machine.
+Ship the machine.</span></span></div>
+            <div id="p5-attachments"></div>
+            <div>
+              <div role="group" aria-label="1 reply, 0 reposts, 3 likes, 0 bookmarks, 120 views" id="p5-counts" class="counts">
+                <div class="cell"><button aria-label="1 Reply. Reply" type="button"><span><svg role="img" aria-hidden="true"></svg><span>1</span></span></button></div>
+                <div class="cell"><button aria-label="0 reposts. Repost" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+                <div class="cell"><button aria-label="3 Likes. Like" type="button"><span><svg role="img" aria-hidden="true"></svg><span>3</span></span></button></div>
+                <div class="cell"><button aria-label="120 views. View post analytics" type="button"><span><svg role="img" aria-hidden="true"></svg><span>120</span></span></button></div>
+                <div class="tail">
+                  <div><span class="contents"><button aria-label="Bookmark" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></span></div>
+                  <button aria-label="Share" type="button" data-slot="xds-menu-trigger"><span><svg role="img" aria-hidden="true"></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. An advertisement: looks like a post but has no link of its own. -->
+      <article role="none">
+        <div class="flex gap">
+          <div class="flex col grow">
+            <div class="flex gap">
+              <div id="p6-author">
+                <span><a href="/somebrand"><div dir="auto" class="bold">Some Brand</div></a></span>
+                <span><a href="/somebrand" tabindex="-1"><span dir="ltr" class="muted">@somebrand</span></a></span>
+              </div>
+              <span class="muted">Ad</span>
+            </div>
+            <div dir="auto" lang="en"><span id="p6-text"><span>Buy the thing.</span></span></div>
+            <div>
+              <div role="group" aria-label="0 replies" id="p6-counts" class="counts">
+                <div class="cell"><button aria-label="Reply" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+                <div class="cell"><button aria-label="Repost" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+                <div class="cell"><button aria-label="Like" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+                <div class="tail"><button aria-label="Share" type="button"><span><svg role="img" aria-hidden="true"></svg></span></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

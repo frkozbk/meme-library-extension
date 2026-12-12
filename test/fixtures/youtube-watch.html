@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" dark="">
+  <head>
+    <meta charset="utf-8" />
+    <title>(2) A test video title - YouTube</title>
+    <!-- A stand-in for a YouTube video page, following the element names and ids youtube.com used on 2026-12-12:
+         the title block (ytd-watch-metadata #title h1), the channel, and the player with its <video>. -->
+    <style>
+      body { margin: 0; background: #0f0f0f; color: #f1f1f1; font: 14px/20px Roboto, Arial, sans-serif; }
+      ytd-watch-flexy { display: block; width: 880px; margin: 24px auto; }
+      #movie_player { display: block; width: 880px; height: 495px; background: #000; border-radius: 12px; overflow: hidden; }
+      video { width: 100%; height: 100%; }
+      ytd-watch-metadata { display: block; margin-top: 12px; }
+      #title { display: block; }
+      h1 { margin: 0; display: flow-root; font-size: 20px; line-height: 28px; font-weight: 700; }
+      #top-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+      #owner { display: flex; align-items: center; gap: 12px; }
+      #owner a { color: #f1f1f1; font-weight: 500; text-decoration: none; }
+      #actions button { height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: rgb(255 255 255 / 0.1); color: #f1f1f1; }
+    </style>
+  </head>
+  <body>
+    <ytd-app>
+      <ytd-watch-flexy>
+        <div id="player">
+          <div id="movie_player" class="html5-video-player playing-mode">
+            <div class="html5-video-container">
+              <video class="video-stream html5-main-video" src="{{CLIP}}" muted="" playsinline=""></video>
+            </div>
+          </div>
+        </div>
+        <ytd-watch-metadata>
+          <div id="above-the-fold">
+            <div id="title">
+              <h1><yt-formatted-string title="A test video title">A test video title</yt-formatted-string></h1>
+              <ytd-badge-supported-renderer hidden=""></ytd-badge-supported-renderer>
+            </div>
+            <div id="top-row">
+              <div id="owner">
+                <ytd-video-owner-renderer>
+                  <div id="upload-info">
+                    <ytd-channel-name id="channel-name">
+                      <div id="container"><div id="text-container"><yt-formatted-string id="text" title="Test Channel"><a href="/@testchannel">Test Channel</a></yt-formatted-string></div></div>
+                    </ytd-channel-name>
+                  </div>
+                </ytd-video-owner-renderer>
+              </div>
+              <div id="actions">
+                <div id="actions-inner">
+                  <div id="menu">
+                    <ytd-menu-renderer>
+                      <div id="top-level-buttons-computed">
+                        <button aria-label="Share" title="">Share</button>
+                      </div>
+                    </ytd-menu-renderer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ytd-watch-metadata>
+      </ytd-watch-flexy>
+    </ytd-app>
+  </body>
+</html>

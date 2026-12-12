@@ -1,0 +1,16 @@
+{
+  "background": {
+    "service_worker": null,
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "extension@meme-library.app",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent"]
+      }
+    }
+  },
+  "minimum_chrome_version": null
+}

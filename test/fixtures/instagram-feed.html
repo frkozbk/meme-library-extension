@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Instagram</title>
+    <!-- A stand-in for the home feed and for a reel's own page.
+         The feed part is written from Instagram's long-standing signed-in layout (one <article> per post, the
+         date linking to the post, pictures with a srcset); it could not be looked at live without an account.
+         The reel part follows what instagram.com served to signed-out visitors on 2026-12-12: a streamed
+         video with a blob: address. The description tags in the head belong to that reel. -->
+    <meta property="og:title" content="Meme Tester on Instagram: &quot;Every single Monday #mood&quot;" />
+    <meta property="og:image" content="https://scontent.cdninstagram.com/v/t51.71878-15/951932484_cover_n.jpg?stp=dst-jpg_e35" />
+    <meta property="og:url" content="https://www.instagram.com/memetester/reel/MLfake00003/" />
+    <style>
+      body { margin: 0; font: 14px/18px system-ui, sans-serif; }
+      article { width: 470px; margin: 16px auto; }
+      article img.photo { width: 470px; height: 470px; object-fit: cover; display: block; }
+      header img { width: 32px; height: 32px; border-radius: 50%; }
+    </style>
+  </head>
+  <body>
+    <main role="main">
+      <!-- A photo post in the feed. -->
+      <article>
+        <header>
+          <a role="link" href="/memetester/" tabindex="0"><img alt="memetester's profile picture" crossorigin="anonymous" src="https://scontent.cdninstagram.com/v/t51.2885-19/29090066_n.jpg?stp=dst-jpg_s150x150" /></a>
+          <a role="link" href="/memetester/" tabindex="0"><span dir="auto">memetester</span></a>
+          <span>•</span>
+          <a role="link" href="/p/MLfake00004/" tabindex="0"><time datetime="2026-12-10T08:00:00.000Z">2d</time></a>
+        </header>
+        <div role="button" tabindex="0">
+          <div>
+            <img
+              class="photo"
+              alt="Photo by Meme Tester on December 10, 2026."
+              crossorigin="anonymous"
+              decoding="auto"
+              sizes="470px"
+              src="https://scontent.cdninstagram.com/v/t51.2885-15/feed1.jpg?stp=dst-jpg_e35_p640x640&amp;_nc_cat=1"
+              srcset="https://scontent.cdninstagram.com/v/t51.2885-15/feed1.jpg?stp=dst-jpg_e35_p640x640&amp;_nc_cat=1 640w, https://scontent.cdninstagram.com/v/t51.2885-15/feed1.jpg?stp=dst-jpg_e35_p750x750&amp;_nc_cat=1 750w, https://scontent.cdninstagram.com/v/t51.2885-15/feed1.jpg?stp=dst-jpg_e35_p1080x1080&amp;_nc_cat=1 1080w"
+            />
+          </div>
+          <div class="veil"></div>
+        </div>
+        <section>
+          <div role="button" tabindex="0"><svg aria-label="Like" role="img" width="24" height="24"></svg></div>
+          <div role="button" tabindex="0"><svg aria-label="Comment" role="img" width="24" height="24"></svg></div>
+          <div role="button" tabindex="0"><svg aria-label="Save" role="img" width="24" height="24"></svg></div>
+        </section>
+        <a role="link" href="/p/MLfake00004/"><span>View all 12 comments</span></a>
+      </article>
+
+      <!-- A video post in the feed whose file has a normal address. -->
+      <article>
+        <header>
+          <a role="link" href="/otheraccount/" tabindex="0"><span dir="auto">otheraccount</span></a>
+          <a role="link" href="/reel/MLfake00005/" tabindex="0"><time datetime="2026-12-11T08:00:00.000Z">1d</time></a>
+        </header>
+        <div>
+          <video class="clip" playsinline="" preload="none" poster="https://scontent.cdninstagram.com/v/t51.71878-15/reel2_cover.jpg" src="https://scontent.cdninstagram.com/o1/v/t16/f2/m86/reel2.mp4?_nc_cat=100"></video>
+        </div>
+      </article>
+
+      <!-- A reel on its own page: the video is streamed. -->
+      <div id="reel-page">
+        <div>
+          <video playsinline="" preload="none" src="blob:https://www.instagram.com/f6eb7570-6528-43a1-bb84-b2734e767528"></video>
+          <div role="group" aria-label="Video player"><div role="slider" aria-label="Adjust volume" tabindex="0"></div></div>
+        </div>
+        <a role="link" href="/memetester/" tabindex="0"><span dir="auto">memetester</span></a>
+      </div>
+    </main>
+  </body>
+</html>
