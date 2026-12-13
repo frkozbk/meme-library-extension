@@ -3,6 +3,7 @@
 // never sent (credentials: "omit"). Used by the background and the popup only.
 
 import type { ImportResult, MeDto, MemeDto, SaveResult } from "../../../src/lib/types";
+import { clampHint, clampText, MAX_LINK_LENGTH, MAX_TITLE_LENGTH } from "./clamp";
 import type { FailureCode, ImportHint } from "./messages";
 import { forgetAccount, write, type Connection, type Me } from "./store";
 
@@ -90,13 +91,16 @@ export async function loadMe(connection: Connection): Promise<Me> {
 
 export type UploadDetails = { libraryId: string | null; sourceUrl: string | null; title: string };
 
+// Everything that goes to the app passes through the two functions below, and that is where long
+// values are shortened (see clamp.ts): a very long post or page title must not make a save fail.
+
 /** Sends a file the extension downloaded itself. */
 export function uploadFile(connection: Connection, file: Blob, name: string, details: UploadDetails): Promise<SaveResult> {
   const form = new FormData();
   form.set("file", file, name);
   if (details.libraryId) form.set("libraryId", details.libraryId);
   if (details.sourceUrl) form.set("sourceUrl", details.sourceUrl);
-  form.set("meta", JSON.stringify({ source: "web", title: details.title.slice(0, 300) || undefined }));
+  form.set("meta", JSON.stringify({ source: "web", title: clampText(details.title, MAX_TITLE_LENGTH) }));
   return json<SaveResult>(connection, "/api/memes", { method: "POST", body: form, timeoutMs: 120_000 });
 }
 
@@ -105,7 +109,13 @@ export async function importLink(
   connection: Connection,
   body: { url: string; libraryId: string | null; hint?: ImportHint; pageUrl?: string },
 ): Promise<SaveResult[]> {
-  const result = await json<ImportResult>(connection, "/api/memes/import", { method: "POST", json: body, timeoutMs: 120_000 });
+  const sent = {
+    url: body.url,
+    libraryId: body.libraryId,
+    hint: clampHint(body.hint),
+    pageUrl: body.pageUrl && body.pageUrl.length <= MAX_LINK_LENGTH ? body.pageUrl : undefined,
+  };
+  const result = await json<ImportResult>(connection, "/api/memes/import", { method: "POST", json: sent, timeoutMs: 120_000 });
   return result.results;
 }
 

@@ -14,14 +14,30 @@ import {
   type ConnectReturn,
   type DataAnswer,
   type Done,
+  type FailureCode,
   type PageCommand,
+  type PanelHello,
+  type SaveReply,
   type SaveRequest,
-  type SuggestionsAnswer,
 } from "../shared/messages";
+import { isPageCaller, isPanelCaller, isOwnPage, isSaveId, type Caller } from "../shared/panel-rules";
 import { setAppOrigin } from "../shared/settings";
 import { POST_PAGE_PATTERNS, postSiteOf } from "../shared/sites";
 import { forgetAccount, getConnection, lockStorage, read, write } from "../shared/store";
-import { runSave, saveKeywords, toFailure } from "./save";
+import {
+  abandonPanel,
+  attachPanel,
+  beginPanel,
+  closePanel,
+  dropPanels,
+  finishPanel,
+  panelKeywords,
+  panelMeme,
+  panelOutcome,
+  retryPanel,
+  settlePanel,
+} from "./panels";
+import { runSave, toFailure } from "./save";
 
 type Tab = chrome.tabs.Tab;
 type Sender = chrome.runtime.MessageSender;
@@ -74,12 +90,14 @@ function setup(): void {
   void lockStorage();
   void createMenus();
   void registerConnectScript();
+  void dropPanels();
 }
 
 api.runtime.onInstalled.addListener(setup);
 api.runtime.onStartup.addListener(() => {
   void lockStorage();
   void registerConnectScript();
+  void dropPanels();
 });
 
 /* ---------- Talking to a tab ---------- */
@@ -218,22 +236,6 @@ function toBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-/** Tabs in which a save was started a moment ago. Only those are told the person's keywords. */
-const saving = new Map<number, number>();
-const SUGGEST_FOR_MS = 5 * 60 * 1000;
-
-/**
- * The person's keywords, for the keyword box of a save that is running in that tab.
- * A page that nothing was saved from gets none, so the keywords never reach a
- * site the person did not use the extension on.
- */
-async function suggestions(sender: Sender): Promise<SuggestionsAnswer> {
-  const { me, token } = await read("me", "token");
-  const started = sender.tab?.id !== undefined ? saving.get(sender.tab.id) : undefined;
-  const allowed = started !== undefined && Date.now() - started < SUGGEST_FOR_MS;
-  return { connected: Boolean(token), keywords: token && allowed ? (me?.keywords ?? []) : [] };
-}
-
 async function thumbnail(userId: string, memeId: string): Promise<DataAnswer> {
   try {
     const blob = await loadThumbnail(await getConnection(), userId, memeId);
@@ -252,29 +254,101 @@ async function font(): Promise<DataAnswer> {
   }
 }
 
+const NOT_ALLOWED = failure("failed", "Something went wrong in the extension. Reload this page and try again.");
+
+/**
+ * What the script on a web page is told when a save failed. It shows these words only in the rare case
+ * that the keyword box cannot be shown; they say what kind of problem it was and nothing the library said.
+ */
+const FOR_THE_PAGE: Record<FailureCode, string> = {
+  "not-connected": "This browser is not connected to your library. Click the Meme Library icon in the toolbar and connect it, then save again.",
+  "too-large": "That file is too large for your library.",
+  refused: "This could not be saved from this page. Try opening the picture or video in its own tab and saving it there.",
+  unreachable: "Your library did not answer. Check your internet connection, or the address in the extension's settings.",
+  failed: "Something went wrong while saving. Please try again.",
+};
+
+/**
+ * Every message is answered according to who sent it, as the browser reports the sender (a web page
+ * cannot make that up, and cannot send messages here at all):
+ *  - the script on a web page may start saves and is told only whether they worked;
+ *  - the keyword box, the extension's own page inside a frame, is told the person's keywords and
+ *    saved memes, and only for a save that was started in the tab it sits in (see panels.ts);
+ *  - the popup may save the tab it points at.
+ */
 async function handle(message: BackgroundRequest, sender: Sender): Promise<unknown> {
+  const root = api.runtime.getURL("");
+  const caller: Caller = { tabId: sender.tab?.id, frameId: sender.frameId, url: sender.url };
+  const fromPage = isPageCaller(caller, root);
+  const fromBox = isPanelCaller(caller, api.runtime.getURL("panel.html"));
+  const fromPopup = isOwnPage(sender.url, api.runtime.getURL("popup.html"));
+  const tabId = caller.tabId as number;
+  const saveId = "saveId" in message ? message.saveId : null;
+  if (saveId !== null && !isSaveId(saveId)) return NOT_ALLOWED;
+
   switch (message.type) {
+    /* The script on a web page. */
+    case "panel-open":
+      // Sent the moment a save button is pressed, before the save itself: it writes the save down.
+      if (!fromPage || !(await beginPanel(tabId, message.saveId, message.preview))) return NOT_ALLOWED;
+      return { ok: true };
     case "save-media":
-    case "save-post":
-      if (sender.tab?.id !== undefined) saving.set(sender.tab.id, Date.now());
-      return runSave(message);
-    case "set-keywords":
-      return saveKeywords(message.ids, message.keywords, message.mode);
-    case "suggestions":
-      return suggestions(sender);
-    case "thumbnail":
-      return thumbnail(message.userId, message.memeId);
+    case "save-post": {
+      if (!fromPage) return NOT_ALLOWED;
+      const outcome = await runSave(message);
+      // The keyword box of this save hears how it went, with the person's keywords.
+      await settlePanel(tabId, message.saveId, outcome);
+      // The page script hears whether it worked, and for a failure which kind, in words of the extension's
+      // own. What the library answered in detail is for the keyword box only.
+      const reply: SaveReply = outcome.ok ? { ok: true } : failure(outcome.code, FOR_THE_PAGE[outcome.code] ?? FOR_THE_PAGE.failed);
+      return reply;
+    }
+    case "panel-failed": {
+      if (!fromPage) return NOT_ALLOWED;
+      const problem = message.failure;
+      const known = problem && problem.ok === false && typeof problem.message === "string" && typeof problem.code === "string";
+      await settlePanel(tabId, message.saveId, known ? failure(problem.code, problem.message.slice(0, 600)) : NOT_ALLOWED);
+      return { ok: true };
+    }
+    case "panel-finish":
+      if (fromPage) await finishPanel(tabId, message.saveId);
+      return { ok: true };
+    case "panel-abandon":
+      if (fromPage) await abandonPanel(tabId, message.saveId);
+      return { ok: true };
     case "font":
       return font();
+
+    /* The keyword box. */
+    case "panel-hello":
+      return fromBox ? attachPanel(caller, message.saveId) : ({ ok: false } satisfies PanelHello);
+    case "panel-outcome":
+      return fromBox ? panelOutcome(caller, message.saveId) : null;
+    case "panel-keywords":
+      return fromBox ? panelKeywords(caller, message.saveId, message.keywords, message.mode, message.later === true) : NOT_ALLOWED;
+    case "panel-thumbnail": {
+      const meme = fromBox ? await panelMeme(caller, message.saveId) : null;
+      return meme ? thumbnail(meme.userId, meme.memeId) : ({ data: null } satisfies DataAnswer);
+    }
+    case "panel-retry":
+      return fromBox ? retryPanel(caller, message.saveId) : NOT_ALLOWED;
+    case "panel-close":
+      if (fromBox) await closePanel(caller, message.saveId, message.later);
+      return { ok: true };
+
+    /* The popup, and the "Connect" button in the keyword box. */
     case "open-connect":
+      if (!fromPopup && !fromBox) return { ok: false };
       await openConnect();
       return { ok: true };
     case "save-tab": {
-      // Only the extension's own pages (the popup) may point at a tab; a web page's content script may not.
-      if (!sender.url?.startsWith(api.runtime.getURL(""))) return { ok: false };
+      // Only the popup may point at a tab; a web page's script may not.
+      if (!fromPopup) return { ok: false };
       await startPageSave(await api.tabs.get(message.tabId));
       return { ok: true };
     }
+
+    /* The script on the app's connect page. */
     case "connect-hello":
       return connectHello(sender);
     case "connect-return":
@@ -292,6 +366,9 @@ api.runtime.onMessage.addListener((message: BackgroundRequest, sender, respond) 
   handle(message, sender).then(respond, () => respond(failure("failed", "Something went wrong in the extension. Please try again.")));
   return true;
 });
+
+// A closed tab takes the records of its saves with it.
+api.tabs.onRemoved.addListener((tabId) => void dropPanels(tabId));
 
 // When the app address is changed in the popup, the connect script moves with it.
 api.storage.onChanged.addListener((changes, area) => {

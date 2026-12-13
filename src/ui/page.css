@@ -1,8 +1,14 @@
 /* Styles for what the extension shows on top of a web page: the hover button
-   and the keyword box. They live in a closed shadow root, so the page's styles
-   cannot reach them and these cannot reach the page. Sizes are in px because
-   `rem` would follow the page's own font size. The numbers mirror the app's
-   keyword box (src/components/library/keyword-composer.tsx, keyword-input.tsx). */
+   and the keyword box. The file is used in two places:
+    - inside the closed shadow root the extension adds to a page (hover button,
+      the frame that holds the keyword box, and a short notice when that frame
+      cannot be shown), where the page's styles cannot reach them and these
+      cannot reach the page;
+    - inside the keyword box itself, which is one of the extension's own pages
+      (src/panel) shown in that frame.
+   Sizes are in px because `rem` would follow the page's own font size. The
+   numbers mirror the app's keyword box
+   (src/components/library/keyword-composer.tsx, keyword-input.tsx). */
 
 * {
   box-sizing: border-box;
@@ -99,6 +105,32 @@ svg {
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+/* ---------- The frame that holds the keyword box ---------- */
+
+/* The keyword box is drawn by the extension's own page inside this frame, so the
+   web page cannot read it. The frame always has the same size, whatever the box
+   shows: its size is the one thing a page can measure, and it must not say
+   anything about the person's keywords. The box sits in its bottom right corner;
+   the rest is see-through. 504 = the box (420) + its distance from the edge (20)
+   + room for its shadow to fade out (64); 300 = the tallest box (276) + 20 + 4. */
+.frame {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: min(504px, 100vw);
+  height: min(300px, 100vh);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.frame[data-leaving] {
+  pointer-events: none;
 }
 
 /* ---------- Keyword box ---------- */
@@ -216,11 +248,14 @@ svg {
 }
 
 .message {
+  max-height: 152px;
   margin: 0;
+  overflow-y: auto;
   font-size: 13px;
   line-height: 19px;
   color: var(--text-2);
   overflow-wrap: anywhere;
+  scrollbar-width: thin;
 }
 
 .close {
@@ -248,18 +283,22 @@ svg {
   height: 16px;
 }
 
+/* Three rows of keywords at most; more scroll inside. The box must fit its frame, which never changes size. */
 .box {
   display: flex;
   min-height: 44px;
+  max-height: 110px;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  overflow-y: auto;
   padding: 6px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: var(--bg);
   cursor: text;
   transition: border-color 100ms;
+  scrollbar-width: thin;
 }
 
 .box:focus-within {
@@ -340,11 +379,14 @@ svg {
   opacity: 1;
 }
 
+/* Two rows of suggestions at most. */
 .suggest {
   display: flex;
+  max-height: 54px;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  overflow: hidden;
   margin-top: 8px;
 }
 

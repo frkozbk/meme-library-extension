@@ -21,6 +21,15 @@
   </head>
   <body>
     <ytd-app>
+      <!-- YouTube keeps more players in the page than the one being watched. This is the small one that
+           previews a video under the pointer: it comes first in the page and is hidden until it is needed. -->
+      <ytd-video-preview hidden="">
+        <div id="inline-preview-player" class="html5-video-player ad-showing">
+          <div class="html5-video-container">
+            <video class="video-stream html5-main-video" src="{{CLIP}}" muted="" playsinline=""></video>
+          </div>
+        </div>
+      </ytd-video-preview>
       <ytd-watch-flexy>
         <div id="player">
           <div id="movie_player" class="html5-video-player playing-mode">

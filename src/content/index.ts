@@ -1,6 +1,9 @@
 // The script the extension runs on web pages (top frame only). It adds the
-// save buttons and shows the keyword box. It never sends anything on its own:
-// everything starts with a click on a save button or on the extension's menu.
+// save buttons and holds the frame the keyword box is shown in. It never sends
+// anything on its own: everything starts with a person's click on a save
+// button or on the extension's menu. Nothing from the person's library ever
+// comes here: this script lives in the web page, so it is told only whether a
+// save worked (see shared/messages.ts).
 
 import { api } from "../shared/browser";
 import { isPageCommand, type PageCommand, type SaveRequest } from "../shared/messages";
@@ -8,9 +11,10 @@ import { integratedSite, savedByLink } from "../shared/sites";
 import { getPageSettings, watchPageSettings, type PageSettings } from "../shared/settings";
 import { startHover } from "./hover";
 import { resolveImage } from "./image-hover";
+import { onPanelCommand } from "./panel";
 import { runSave } from "./save";
 import { installShield } from "./shield";
-import { readPagePreview } from "./sites/generic";
+import { previewIsCurrent, readPagePreview } from "./sites/generic";
 import { resolveInstagram, saveInstagramPage } from "./sites/instagram-buttons";
 import { saveXPage, startX } from "./sites/x-buttons";
 import { saveYoutubePage, startYoutube } from "./sites/youtube-buttons";
@@ -27,13 +31,24 @@ function previewFor(request: SaveRequest): string | null {
   return null;
 }
 
+/** The address this document was loaded from. It stays the same when a site swaps its page without loading a new one. */
+function loadedUrl(): string | null {
+  try {
+    const [entry] = performance.getEntriesByType("navigation");
+    return entry?.name || null;
+  } catch {
+    return null;
+  }
+}
+
 /** "Save this page": each kind of site knows what its page is; other pages offer their preview picture or clip. */
 function savePage(): void {
   const site = integratedSite(location.hostname);
   if (site === "x" && saveXPage()) return;
   if (site === "instagram" && saveInstagramPage()) return;
   if (site === "youtube" && saveYoutubePage()) return;
-  const media = readPagePreview(document, location.href);
+  // Sites that swap pages without loading leave the preview of the page that was opened first; that one is not used.
+  const media = previewIsCurrent(document, location.href, loadedUrl()) ? readPagePreview(document, location.href) : null;
   const preview = media?.kind === "image" ? media.url : null;
   if (media && !savedByLink(location.href)) {
     runSave({ type: "save-media", media, pageUrl: location.href, pageTitle: document.title }, preview);
@@ -46,6 +61,7 @@ function savePage(): void {
 function onCommand(command: PageCommand): void {
   if (command.type === "ml:begin-save") runSave(command.request, previewFor(command.request));
   else if (command.type === "ml:save-page") savePage();
+  else if (command.type !== "ml:ping") onPanelCommand(command);
 }
 
 function start(): void {
@@ -74,9 +90,10 @@ function start(): void {
 if (window.top === window && !scope.__memeLibraryContent) {
   scope.__memeLibraryContent = true;
   installShield();
+  // These come from the extension's background through the browser; a web page cannot send them.
   api.runtime.onMessage.addListener((message: unknown, _sender, respond) => {
     if (!isPageCommand(message)) return;
-    if (message.type !== "ml:ping") onCommand(message);
+    onCommand(message);
     respond({ ok: true });
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

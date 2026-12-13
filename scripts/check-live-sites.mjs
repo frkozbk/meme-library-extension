@@ -103,28 +103,51 @@ await worker.evaluate(
 const helper = await context.newPage();
 await helper.goto(`chrome-extension://${extensionId}/popup.html`);
 
-/** Reads the extension's hover button and keyword box on a page (they are inside a closed shadow root). */
+/**
+ * Reads the extension's hover button and keyword box on a page. The button is inside a closed shadow
+ * root; the keyword box is the extension's own page inside a frame there. `panel.inFrame` is false
+ * when the site did not let that frame load and the extension showed its short notice in the page instead.
+ */
 async function look(page) {
   const url = page.url();
-  return helper.evaluate(async (pageUrl) => {
+  const layer = await helper.evaluate(async (pageUrl) => {
     const tab = (await chrome.tabs.query({})).find((entry) => entry.url === pageUrl);
-    if (!tab) return { panel: null, hover: null };
+    if (!tab) return { frame: null, notice: null, hover: null };
     const [injection] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: () => {
         const host = document.querySelector("meme-library-ui");
         const shadow = host ? chrome.dom.openOrClosedShadowRoot(host) : null;
-        const panel = shadow?.querySelector(".panel");
+        const frame = shadow?.querySelector("iframe.frame:not([data-leaving])");
+        const notice = shadow?.querySelector(".panel");
         const hover = shadow?.querySelector(".hover");
         const box = hover?.getBoundingClientRect();
         return {
-          panel: panel ? { title: panel.querySelector(".title")?.textContent, message: panel.querySelector(".message")?.textContent ?? null } : null,
+          frame: frame ? frame.src : null,
+          notice: notice ? { title: notice.querySelector(".title")?.textContent, message: notice.querySelector(".message")?.textContent ?? null, inFrame: false } : null,
           hover: hover && !hover.hidden ? { x: box.x, y: box.y, width: box.width, height: box.height } : null,
         };
       },
     });
     return injection.result;
   }, url);
+
+  let panel = layer.notice;
+  if (layer.frame) {
+    for (const frame of page.frames().filter((entry) => entry.url() === layer.frame)) {
+      const inside = await frame
+        .evaluate(() => {
+          const box = document.querySelector(".panel");
+          return box ? { title: box.querySelector(".title")?.textContent, message: box.querySelector(".message")?.textContent ?? null, inFrame: true } : null;
+        })
+        .catch(() => null);
+      if (inside) {
+        panel = inside;
+        break;
+      }
+    }
+  }
+  return { panel, hover: layer.hover };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -148,6 +171,9 @@ async function afterSave(page, before) {
   await page.keyboard.press("Escape").catch(() => {});
   return { panel, sent: received.slice(before) };
 }
+
+/** Says where the keyword box showed up: in the extension's own frame (as it should), or only as a notice in the page. */
+const place = (panel) => (!panel ? "did not appear" : panel.inFrame ? "in the extension's frame" : "the site blocked the frame; a notice was shown in the page");
 
 const describe = (sent) =>
   sent.map((entry) =>
@@ -216,7 +242,7 @@ await check("x-timeline", async (page) => {
   await page.locator("meme-library-save").first().click();
   const saved = await afterSave(page, before);
   await snap(page, "live-x-timeline-saved");
-  return { ...counts, firstLink: undefined, buttonsAfterMs, afterClick: saved.panel?.title, sent: describe(saved.sent) };
+  return { ...counts, firstLink: undefined, buttonsAfterMs, afterClick: saved.panel?.title, keywordBox: place(saved.panel), sent: describe(saved.sent) };
 });
 
 await check("x-post-page", async (page) => {
@@ -229,7 +255,7 @@ await check("x-post-page", async (page) => {
   await page.locator("meme-library-save").first().click();
   const saved = await afterSave(page, before);
   await snap(page, "live-x-post");
-  return { page: xPostLink, buttons, afterClick: saved.panel?.title, sent: describe(saved.sent) };
+  return { page: xPostLink, buttons, afterClick: saved.panel?.title, keywordBox: place(saved.panel), sent: describe(saved.sent) };
 });
 
 await check("instagram-post", async (page) => {
@@ -259,7 +285,7 @@ await check("instagram-post", async (page) => {
   await page.mouse.click(hover.x + hover.width / 2, hover.y + hover.height / 2);
   const saved = await afterSave(page, before);
   await snap(page, "live-instagram-saved");
-  return { page: page.url(), media: target.tag, button: "appeared", afterClick: saved.panel?.title, sent: describe(saved.sent) };
+  return { page: page.url(), media: target.tag, button: "appeared", afterClick: saved.panel?.title, keywordBox: place(saved.panel), sent: describe(saved.sent) };
 });
 
 await check("youtube-watch", async (page) => {
@@ -278,7 +304,7 @@ await check("youtube-watch", async (page) => {
   await button.click();
   const saved = await afterSave(page, before);
   await snap(page, "live-youtube-saved");
-  return { button: "appeared", ...layout, afterClick: saved.panel?.title, sent: describe(saved.sent) };
+  return { button: "appeared", ...layout, afterClick: saved.panel?.title, keywordBox: place(saved.panel), sent: describe(saved.sent) };
 });
 
 await check("youtube-shorts", async (page) => {
@@ -294,7 +320,7 @@ await check("youtube-shorts", async (page) => {
   const before = received.length;
   await button.click();
   const saved = await afterSave(page, before);
-  return { page: page.url(), button: "appeared", ...where, afterClick: saved.panel?.title, sent: describe(saved.sent) };
+  return { page: page.url(), button: "appeared", ...where, afterClick: saved.panel?.title, keywordBox: place(saved.panel), sent: describe(saved.sent) };
 });
 
 await check("ordinary-site", async (page) => {
@@ -327,7 +353,7 @@ await check("ordinary-site", async (page) => {
   const before = received.length;
   await page.mouse.click(hover.x + hover.width / 2, hover.y + hover.height / 2);
   const saved = await afterSave(page, before);
-  return { smallPicture: onSmall, button: "appeared", afterClick: saved.panel?.title, problem: saved.panel?.message ?? undefined, sent: describe(saved.sent) };
+  return { smallPicture: onSmall, button: "appeared", afterClick: saved.panel?.title, keywordBox: place(saved.panel), problem: saved.panel?.message ?? undefined, sent: describe(saved.sent) };
 });
 
 console.log(JSON.stringify(report, null, 2));

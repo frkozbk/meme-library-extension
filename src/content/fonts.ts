@@ -1,6 +1,8 @@
-// The app's typeface for the keyword box. The file ships inside the extension
-// (nothing is fetched from the internet); the background hands it over once and
-// it is registered under a private name that pages do not use.
+// The app's typeface for what the extension draws into a page: the Save button
+// and the short notice. (The keyword box is a page of the extension's own and
+// loads the typeface by itself.) The file ships inside the extension, nothing
+// is fetched from the internet; the background hands it over once and it is
+// registered under a private name that pages do not use.
 
 import { ask } from "../shared/browser";
 import type { DataAnswer } from "../shared/messages";

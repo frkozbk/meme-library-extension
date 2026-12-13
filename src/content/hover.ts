@@ -70,6 +70,12 @@ export function startHover(resolve: Resolver): { setEnabled(on: boolean): void }
           mousedown: (event) => event.preventDefault(),
           click: (event) => {
             event.preventDefault();
+            // Only a person's own click or key press saves; a click made up by a page's script does nothing.
+            if (!event.isTrusted) return;
+            // What lies under the button at this moment. A slideshow may have moved on to its next picture
+            // since the pointer last moved, and then the picture the button was shown for is no longer there.
+            const now = underButton();
+            if (now && now.element !== target?.element) target = now;
             const current = target;
             if (!current || busy.has(current.element)) return;
             busy.add(current.element);
@@ -86,6 +92,14 @@ export function startHover(resolve: Resolver): { setEnabled(on: boolean): void }
     );
     getUi().layer.appendChild(button);
     return button;
+  };
+
+  /** What could be saved at the spot where the button sits, looking through the button itself. */
+  const underButton = (): HoverTarget | null => {
+    if (!button || button.hidden) return null;
+    const rect = button.getBoundingClientRect();
+    const stack = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2).filter((entry) => !isOurs(entry));
+    return resolve(stack.slice(0, STACK_DEPTH));
   };
 
   const paint = () => {

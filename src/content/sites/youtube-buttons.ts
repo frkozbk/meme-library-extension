@@ -5,18 +5,26 @@
 import { parseYoutubeLink } from "../../shared/links";
 import { runSave } from "../save";
 import { createSiteButton, pageIsDark, toneButton, watchPage, type SiteButton } from "../site-button";
-import { youtubeSaveFor, YOUTUBE_SELECTORS, type YoutubeSave } from "./youtube";
+import { findYoutubeVideo, youtubeSaveFor, YOUTUBE_SELECTORS, type YoutubeSave } from "./youtube";
 
 /** Which video each button was last shown for; a button goes back to "Save" when the video changes. */
 const shownFor = new WeakMap<SiteButton, string>();
 let titleButton: SiteButton | null = null;
 const shortsButtons = new WeakMap<Element, SiteButton>();
 
+/** How much room a video takes on screen; 0 when it is hidden. */
+function sizeOnScreen(video: Element): number {
+  const rect = video.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(video).visibility === "hidden") return 0;
+  return rect.width * rect.height;
+}
+
 function current(): YoutubeSave | null {
-  const player = document.querySelector<HTMLVideoElement>(YOUTUBE_SELECTORS.video);
-  const advertisement = document.querySelector(YOUTUBE_SELECTORS.adPlaying) !== null;
   // The title block belongs to the watch page. On a Short it may still hold the last watched video, so the tab's title is used there.
   const watching = !parseYoutubeLink(location.href)?.shorts;
+  // The player that shows this page's video, not the first <video> in the page (see findYoutubeVideo).
+  const player = findYoutubeVideo(document, !watching, sizeOnScreen) as HTMLVideoElement | null;
+  const advertisement = player?.closest(YOUTUBE_SELECTORS.adPlaying) != null;
   const heading = watching ? (document.querySelector(YOUTUBE_SELECTORS.titleText)?.textContent ?? "").trim() : "";
   return youtubeSaveFor({
     href: location.href,

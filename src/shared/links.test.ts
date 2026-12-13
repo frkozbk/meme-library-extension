@@ -15,6 +15,7 @@ import {
   parseSrcset,
   parseXPostLink,
   parseYoutubeLink,
+  pictureLinks,
   sameXImage,
   youtubeSaveLink,
 } from "./links";
@@ -185,15 +186,88 @@ describe("pictures in general", () => {
       { url: "b.jpg", width: 1080 },
     ]);
     expect(parseSrcset("small.png, large.png 2x")).toEqual([{ url: "small.png" }, { url: "large.png", density: 2 }]);
-    expect(parseSrcset("https://cdn.example/x.jpg?crop=1,2,3&w=640 640w, https://cdn.example/x.jpg?crop=1,2,3&w=1280 1280w").map((entry) => entry.width)).toEqual([640, 1280]);
+    expect(parseSrcset("https://cdn.example/x.jpg?crop=1,2,3&w=640 640w, https://cdn.example/x.jpg?crop=1,2,3&w=1280 1280w")).toEqual([
+      { url: "https://cdn.example/x.jpg?crop=1,2,3&w=640", width: 640 },
+      { url: "https://cdn.example/x.jpg?crop=1,2,3&w=1280", width: 1280 },
+    ]);
     expect(parseSrcset("")).toEqual([]);
+    expect(parseSrcset("  ,  ")).toEqual([]);
+  });
+
+  it("reads a srcset with no space after the commas, as many sites write it", () => {
+    expect(parseSrcset("a.jpg 640w,b.jpg 1280w")).toEqual([
+      { url: "a.jpg", width: 640 },
+      { url: "b.jpg", width: 1280 },
+    ]);
+    // Instagram and many image services write their lists like this.
+    const instagram =
+      "https://scontent.cdninstagram.com/v/t51.2885-15/1.jpg?stp=dst-jpg_e35_p640x640&_nc_cat=1 640w,https://scontent.cdninstagram.com/v/t51.2885-15/1.jpg?stp=dst-jpg_e35_p750x750&_nc_cat=1 750w,https://scontent.cdninstagram.com/v/t51.2885-15/1.jpg?stp=dst-jpg_e35_p1080x1080&_nc_cat=1 1080w";
+    expect(parseSrcset(instagram).map((entry) => entry.width)).toEqual([640, 750, 1080]);
+    expect(bestFromSrcset(instagram, "shown.jpg")).toBe("https://scontent.cdninstagram.com/v/t51.2885-15/1.jpg?stp=dst-jpg_e35_p1080x1080&_nc_cat=1");
+    expect(parseSrcset("one.png 1x,two.png 2x,three.png 3x")).toEqual([
+      { url: "one.png", density: 1 },
+      { url: "two.png", density: 2 },
+      { url: "three.png", density: 3 },
+    ]);
+    // Addresses with commas inside them, and no space after the comma that separates the candidates.
+    expect(parseSrcset("https://img.example/c_fill,w_400,h_300/cat.jpg 400w,https://img.example/c_fill,w_800,h_600/cat.jpg 800w")).toEqual([
+      { url: "https://img.example/c_fill,w_400,h_300/cat.jpg", width: 400 },
+      { url: "https://img.example/c_fill,w_800,h_600/cat.jpg", width: 800 },
+    ]);
+  });
+
+  it("reads the odd forms the standard allows", () => {
+    // A trailing comma, line breaks and tabs between candidates.
+    expect(parseSrcset("a.jpg 1x, b.jpg 2x,")).toEqual([
+      { url: "a.jpg", density: 1 },
+      { url: "b.jpg", density: 2 },
+    ]);
+    expect(parseSrcset("\n  a.jpg 320w,\n\tb.jpg 640w\n")).toEqual([
+      { url: "a.jpg", width: 320 },
+      { url: "b.jpg", width: 640 },
+    ]);
+    // A comma right after an address closes the candidate; without white space the commas belong to the address.
+    expect(parseSrcset("a.jpg, b.jpg 1.5x")).toEqual([{ url: "a.jpg" }, { url: "b.jpg", density: 1.5 }]);
+    expect(parseSrcset("a.jpg,b.jpg 2x")).toEqual([{ url: "a.jpg,b.jpg", density: 2 }]);
+    // Data links carry a comma of their own.
+    expect(parseSrcset("data:image/png;base64,AAAA 1x, big.png 2x")).toEqual([
+      { url: "data:image/png;base64,AAAA", density: 1 },
+      { url: "big.png", density: 2 },
+    ]);
+    // A height may stand next to a width.
+    expect(parseSrcset("a.jpg 640w 480h, b.jpg 1280w 960h")).toEqual([
+      { url: "a.jpg", width: 640 },
+      { url: "b.jpg", width: 1280 },
+    ]);
+    // Candidates browsers throw away: a size that is no size, two sizes at once, a width of nothing.
+    expect(parseSrcset("a.jpg big, b.jpg 2x, c.jpg 100w 2x, d.jpg 0w")).toEqual([{ url: "b.jpg", density: 2 }]);
   });
 
   it("picks the largest picture a srcset offers", () => {
     expect(bestFromSrcset("a.jpg 640w, c.jpg 1080w, b.jpg 750w", "fallback.jpg")).toBe("c.jpg");
+    expect(bestFromSrcset("a.jpg 640w,c.jpg 1080w,b.jpg 750w", "fallback.jpg")).toBe("c.jpg");
     expect(bestFromSrcset("one.png 1x, three.png 3x, two.png 2x", "fallback.png")).toBe("three.png");
     expect(bestFromSrcset("", "fallback.jpg")).toBe("fallback.jpg");
     expect(bestFromSrcset(null, "fallback.jpg")).toBe("fallback.jpg");
+    expect(bestFromSrcset("nonsense wide", "fallback.jpg")).toBe("fallback.jpg");
+  });
+
+  it("lists the links to try for a picture, ending with the picture as the page shows it", () => {
+    const pageUrl = "https://example.com/gallery/";
+    // The largest size first, then what is on screen.
+    expect(pictureLinks({ shown: "https://example.com/img/cat-640.jpg", srcset: "/img/cat-640.jpg 640w,/img/cat-1280.jpg 1280w", pageUrl })).toEqual([
+      "https://example.com/img/cat-1280.jpg",
+      "https://example.com/img/cat-640.jpg",
+    ]);
+    // A thumbnail that links to a picture file: that file, then the largest size, then what is on screen.
+    expect(
+      pictureLinks({ shown: "https://example.com/img/cat-640.jpg", srcset: "/img/cat-640.jpg 1x, /img/cat-1280.jpg 2x", linkHref: "/full/cat.png", pageUrl }),
+    ).toEqual(["https://example.com/full/cat.png", "https://example.com/img/cat-1280.jpg", "https://example.com/img/cat-640.jpg"]);
+    // Nothing is listed twice, and a link to a page is not taken for a picture.
+    expect(pictureLinks({ shown: "https://example.com/img/cat.jpg", srcset: "/img/cat.jpg 1x", linkHref: "/post/123", pageUrl })).toEqual([
+      "https://example.com/img/cat.jpg",
+    ]);
+    expect(pictureLinks({ shown: "https://example.com/img/cat.jpg", pageUrl })).toEqual(["https://example.com/img/cat.jpg"]);
   });
 
   it("recognises links that point straight at a picture", () => {

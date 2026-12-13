@@ -13,10 +13,37 @@ export const YOUTUBE_SELECTORS = {
   channel: "ytd-watch-metadata ytd-channel-name a",
   /** The column of buttons (like, comments, share) beside a Short. */
   shortsBar: "reel-action-bar-view-model, ytd-reel-video-renderer[is-active] #actions",
-  video: "#movie_player video, #shorts-player video, video.html5-main-video",
-  /** Present on the player while an advertisement plays. */
+  /** The player of a video page, and the player of Shorts. */
+  watchVideo: "#movie_player video",
+  shortsVideo: "#shorts-player video",
+  anyVideo: "video",
+  /** The player's own box; it carries this class while an advertisement plays. */
   adPlaying: ".html5-video-player.ad-showing",
 };
+
+/**
+ * The <video> that plays the page's own video.
+ *
+ * YouTube keeps several players in one page: the main one, the one for Shorts, a small one that
+ * previews whatever is under the pointer, a miniplayer. The first <video> in the page is therefore
+ * often not the one being watched. The page's own player is taken when it is on screen; otherwise the
+ * largest video that is. `sizeOf` says how much room an element takes on screen (0 when hidden).
+ */
+export function findYoutubeVideo(page: ParentNode, shorts: boolean, sizeOf: (video: Element) => number): Element | null {
+  const largest = (selector: string): Element | null => {
+    let best: Element | null = null;
+    let bestSize = 0;
+    for (const video of Array.from(page.querySelectorAll(selector))) {
+      const size = sizeOf(video);
+      if (size > bestSize) {
+        best = video;
+        bestSize = size;
+      }
+    }
+    return best;
+  };
+  return largest(shorts ? YOUTUBE_SELECTORS.shortsVideo : YOUTUBE_SELECTORS.watchVideo) ?? largest(YOUTUBE_SELECTORS.anyVideo);
+}
 
 /** "(3) Funny cat - YouTube" → "Funny cat". */
 export function cleanYoutubeTitle(title: string): string {

@@ -1,7 +1,7 @@
 // The hover button on ordinary websites: which element under the pointer is a
 // picture worth saving, and what exactly to save for it.
 
-import { absoluteLink, bestFromSrcset, isImageFileLink } from "../shared/links";
+import { pictureLinks } from "../shared/links";
 import { deservesHoverButton } from "./hover-rules";
 import type { HoverTarget, Resolver } from "./hover";
 import { runSave } from "./save";
@@ -19,17 +19,18 @@ function isRound(image: Element, width: number, height: number): boolean {
 }
 
 /**
- * The links to try for a picture, best first: the full-size file a thumbnail
- * links to (when the link looks like a picture file), then the largest size
- * the page offers for the picture itself.
+ * The links to try for a picture, best first (see pictureLinks). The last one is always the picture
+ * the page is showing right now, so a larger size that turns out not to exist never loses the save.
  */
-export function imageLinks(image: HTMLImageElement): { url: string; fallbackUrl?: string } {
+export function imageLinks(image: HTMLImageElement): { url: string; fallbackUrls: string[] } {
   const shown = image.currentSrc || image.src;
-  const own = absoluteLink(bestFromSrcset(image.getAttribute("srcset"), shown), location.href) ?? shown;
-  const link = image.closest("a[href]")?.getAttribute("href");
-  const linked = link && isImageFileLink(link, location.href) ? absoluteLink(link, location.href) : null;
-  // Such a link can still lead to a page about the picture (Wikipedia does this), so the picture's own link stays as the second choice.
-  return linked && linked !== own ? { url: linked, fallbackUrl: own } : { url: own };
+  const [url, ...fallbackUrls] = pictureLinks({
+    shown,
+    srcset: image.getAttribute("srcset"),
+    linkHref: image.closest("a[href]")?.getAttribute("href"),
+    pageUrl: location.href,
+  });
+  return { url: url ?? shown, fallbackUrls };
 }
 
 export const resolveImage: Resolver = (stack) => {
@@ -50,10 +51,11 @@ export const resolveImage: Resolver = (stack) => {
   const target: HoverTarget = {
     element: image,
     start: (done) => {
+      // Read at the moment of the click: a page may have swapped the picture since the button appeared.
       const links = imageLinks(image);
       runSave(
-        { type: "save-media", media: { kind: "image", url: links.url }, fallbackUrl: links.fallbackUrl, pageUrl: location.href, pageTitle: document.title },
-        shown,
+        { type: "save-media", media: { kind: "image", url: links.url }, fallbackUrls: links.fallbackUrls, pageUrl: location.href, pageTitle: document.title },
+        image.currentSrc || image.src || shown,
         done,
       );
     },

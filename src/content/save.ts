@@ -2,7 +2,7 @@
 
 import { ask } from "../shared/browser";
 import { MAX_INLINE_BYTES } from "../shared/config";
-import { failure, type Failure, type SaveOutcome, type SaveRequest } from "../shared/messages";
+import { failure, type Failure, type SaveReply, type SaveRequest } from "../shared/messages";
 import { openPanel } from "./panel";
 
 function toDataUrl(blob: Blob): Promise<string> {
@@ -40,15 +40,24 @@ async function prepare(request: SaveRequest): Promise<SaveRequest | Failure> {
 /**
  * Saves what `request` describes and opens the keyword box for it.
  * `preview` is a picture to show at once; `onSaved` tells the button that started it how it went.
+ *
+ * This script is told only whether the save worked. How it went in detail (the saved memes, the
+ * person's keywords) goes from the background straight to the keyword box, under the save's id.
  */
 export function runSave(request: SaveRequest, preview: string | null, onSaved?: (saved: boolean) => void): void {
   openPanel({
     preview,
     onSaved,
-    run: async () => {
+    run: async (saveId) => {
+      // A problem found here is passed on, so the keyword box can show it.
+      const report = (problem: Failure): Failure => {
+        void ask({ type: "panel-failed", saveId, failure: problem });
+        return problem;
+      };
       const ready = await prepare(request);
-      if ("ok" in ready) return ready;
-      return (await ask<SaveOutcome>(ready)) ?? failure("failed", "The extension was updated or switched off. Reload this page and try again.");
+      if ("ok" in ready) return report(ready);
+      const reply = await ask<SaveReply>({ ...ready, saveId });
+      return reply ?? report(failure("failed", "The extension was updated or switched off. Reload this page and try again."));
     },
   });
 }

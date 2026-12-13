@@ -1,6 +1,9 @@
-// The one element the extension adds to a page for its own interface (hover
-// button, keyword box). It sits outside the page's layout: fixed, zero-sized,
-// on top, and everything inside is in a closed shadow root.
+// The one element the extension adds to a page for its own interface (the hover
+// button and the frame that holds the keyword box). It sits outside the page's
+// layout: fixed, zero-sized, on top, and everything inside is in a closed
+// shadow root. A closed shadow root keeps styles apart; it does not keep text
+// secret from the page, which is why nothing from the person's library is ever
+// drawn in here (the keyword box is a page of the extension's own, in a frame).
 
 import pageCss from "../ui/page.css";
 import tokensCss from "../ui/tokens.css";

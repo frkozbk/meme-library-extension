@@ -26,6 +26,7 @@ type State = {
   notice: Notice | null;
   addressError: string | null;
   saving: boolean;
+  disconnecting: boolean;
 };
 
 const state: State = {
@@ -41,6 +42,7 @@ const state: State = {
   notice: null,
   addressError: null,
   saving: false,
+  disconnecting: false,
 };
 
 const RECENT_SHOWN = 8;
@@ -143,13 +145,18 @@ async function saveAddress(raw: string): Promise<void> {
 }
 
 async function disconnect(): Promise<void> {
-  // The app forgets this browser's token too; if it cannot be reached, the token is only forgotten here.
+  if (state.disconnecting) return;
+  state.disconnecting = true;
+  render();
+  // The app removes this browser's connection too, so the access token stops working everywhere.
+  // If the app cannot be reached, the token is only forgotten here, and the notice says so.
   const removed = await removeOwnConnection({ appUrl: state.appUrl, token: state.token, tokenId: null });
   await forgetAccount();
   await readStored();
+  state.disconnecting = false;
   state.view = "main";
   state.notice = {
-    tone: "info",
+    tone: removed ? "info" : "warn",
     text: removed
       ? `Disconnected. This browser can no longer save to your library.`
       : `Disconnected here. ${PRODUCT_NAME} could not be reached, so the connection is still listed there under Settings; remove it there too.`,
@@ -346,11 +353,15 @@ function settingsView(): HTMLElement {
       ? h(
           "div",
           { class: "field" },
-          h("button", { class: "btn danger wide", attrs: { type: "button", id: "disconnect" }, on: { click: () => void disconnect() } }, "Disconnect this browser"),
+          h(
+            "button",
+            { class: "btn danger wide", attrs: { type: "button", id: "disconnect", disabled: state.disconnecting }, on: { click: () => void disconnect() } },
+            state.disconnecting ? "Disconnecting…" : "Disconnect this browser",
+          ),
           h(
             "p",
             { class: "fine" },
-            "Forgets the connection on this browser. You can also remove it in ",
+            `Removes this browser's connection, here and in ${PRODUCT_NAME}. Your connections are listed in `,
             h("a", { attrs: { href: `${state.appUrl}/settings`, target: "_blank", rel: "noreferrer" }, text: `${PRODUCT_NAME} settings` }),
             ".",
           ),

@@ -86,6 +86,8 @@ export function createSiteButton(options: Options): SiteButton {
   element.addEventListener("mousedown", (event) => event.preventDefault());
   element.addEventListener("click", (event) => {
     event.preventDefault();
+    // Only a person's own click or key press saves; a click made up by a page's script does nothing.
+    if (!event.isTrusted) return;
     if (current !== "saving") options.onClick(api);
   });
   return api;

@@ -73,9 +73,10 @@ async function saveMedia(connection: Connection, request: Extract<SaveRequest, {
   const carried = request.inline ?? (request.media.url.startsWith("data:") ? request.media.url : null);
   if (carried) return [await upload(await (await fetch(carried)).blob(), request.media.url)];
 
-  // The links to the file, best first. A thumbnail's link can lead to a page or to a file that is too
-  // large or of no use to the library; then the next link, the picture as the page shows it, is tried.
-  const links = [...new Set([request.media.url, request.fallbackUrl].filter(isWebLink))];
+  // The links to the file, best first. A thumbnail's link can lead to a page, a larger size may not
+  // exist, or a file may be too large or of no use to the library; then the next link is tried. The
+  // last one is the picture as the page shows it.
+  const links = [...new Set([request.media.url, ...(request.fallbackUrls ?? [])].filter(isWebLink))];
   let problem: AppError | null = null;
   for (const link of links) {
     const file = await download(link);
@@ -98,7 +99,7 @@ async function saveMedia(connection: Connection, request: Extract<SaveRequest, {
         url: last,
         libraryId,
         pageUrl: isWebLink(request.pageUrl) ? request.pageUrl : undefined,
-        hint: request.pageTitle ? { title: request.pageTitle.slice(0, 300) } : undefined,
+        hint: request.pageTitle ? { title: request.pageTitle } : undefined,
       }),
     );
   } catch (error) {

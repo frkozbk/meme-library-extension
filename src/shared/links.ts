@@ -193,21 +193,98 @@ export function youtubeThumbnail(videoId: string): string {
 
 export type SrcsetEntry = { url: string; width?: number; density?: number };
 
-/** Splits a srcset attribute. Links may contain commas, so candidates end at ", " or at a descriptor. */
+const isSpace = (char: string | undefined) => char === " " || char === "\t" || char === "\n" || char === "\f" || char === "\r";
+
+/** One candidate's size words ("640w", "2x"), or null when browsers would throw the candidate away. */
+function readDescriptors(descriptors: string[]): { width?: number; density?: number } | null {
+  let width: number | undefined;
+  let density: number | undefined;
+  let height: number | undefined;
+  for (const descriptor of descriptors) {
+    const number = descriptor.slice(0, -1);
+    const unit = descriptor.slice(-1);
+    if (unit === "w" && /^\d+$/.test(number)) {
+      if (width !== undefined || density !== undefined || Number(number) === 0) return null;
+      width = Number(number);
+    } else if (unit === "x" && /^-?(\d+(\.\d+)?|\.\d+)(e[+-]?\d+)?$/i.test(number)) {
+      if (width !== undefined || density !== undefined || height !== undefined || Number(number) < 0) return null;
+      density = Number(number);
+    } else if (unit === "h" && /^\d+$/.test(number)) {
+      // Heights are allowed next to a width and mean nothing yet.
+      if (height !== undefined || density !== undefined || Number(number) === 0) return null;
+      height = Number(number);
+    } else return null;
+  }
+  if (height !== undefined && width === undefined) return null;
+  return { width, density };
+}
+
+/**
+ * Reads a srcset attribute the way browsers do (the steps are the HTML standard's "parse a srcset
+ * attribute"). An address runs to the next white space and may contain commas; a candidate ends at a
+ * comma that closes the address or follows its size ("a.jpg 640w,b.jpg 1280w" has two candidates).
+ */
 export function parseSrcset(srcset: string): SrcsetEntry[] {
   const entries: SrcsetEntry[] = [];
-  const pattern = /\s*(\S+?)(?:\s+(\d+(?:\.\d+)?)([wx]))?\s*(?:,\s+|,$|$)/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(srcset)) !== null) {
-    if (!match[0]) break;
-    const url = match[1].replace(/,+$/, "");
-    if (!url) continue;
-    const entry: SrcsetEntry = { url };
-    if (match[3] === "w") entry.width = Number(match[2]);
-    if (match[3] === "x") entry.density = Number(match[2]);
-    entries.push(entry);
+  let position = 0;
+  for (;;) {
+    while (position < srcset.length && (isSpace(srcset[position]) || srcset[position] === ",")) position += 1;
+    if (position >= srcset.length) return entries;
+
+    const start = position;
+    while (position < srcset.length && !isSpace(srcset[position])) position += 1;
+    let url = srcset.slice(start, position);
+
+    const descriptors: string[] = [];
+    if (url.endsWith(",")) {
+      // The comma closed the candidate; it has no size.
+      url = url.replace(/,+$/, "");
+    } else {
+      while (position < srcset.length && isSpace(srcset[position])) position += 1;
+      let current = "";
+      let state: "descriptor" | "parens" | "after" = "descriptor";
+      for (;;) {
+        const char = srcset[position];
+        if (state === "descriptor") {
+          if (char === undefined || char === ",") {
+            if (char === ",") position += 1;
+            if (current) descriptors.push(current);
+            break;
+          }
+          if (isSpace(char)) {
+            if (current) descriptors.push(current);
+            current = "";
+            state = "after";
+          } else {
+            current += char;
+            if (char === "(") state = "parens";
+          }
+        } else if (state === "parens") {
+          if (char === undefined) {
+            descriptors.push(current);
+            break;
+          }
+          current += char;
+          if (char === ")") state = "descriptor";
+        } else {
+          if (char === undefined) break;
+          if (!isSpace(char)) {
+            state = "descriptor";
+            continue;
+          }
+        }
+        position += 1;
+      }
+    }
+
+    const size = readDescriptors(descriptors);
+    if (url && size) {
+      const entry: SrcsetEntry = { url };
+      if (size.width !== undefined) entry.width = size.width;
+      if (size.density !== undefined) entry.density = size.density;
+      entries.push(entry);
+    }
   }
-  return entries;
 }
 
 /** The largest picture a srcset offers, or `fallback` when it offers none. */
@@ -220,6 +297,23 @@ export function bestFromSrcset(srcset: string | null | undefined, fallback: stri
     if (size > bestSize) best = entry;
   }
   return best?.url ?? fallback;
+}
+
+/**
+ * The links to try for a picture on a page, best first and without doubles:
+ * the full-size file a thumbnail links to (when that link looks like a picture file; it can still lead
+ * to a page about the picture, as on Wikipedia), then the largest size its srcset offers, and last the
+ * picture exactly as the page is showing it, which is certain to exist.
+ */
+export function pictureLinks(picture: { shown: string; srcset?: string | null; linkHref?: string | null; pageUrl: string }): string[] {
+  const { shown, pageUrl } = picture;
+  const linked = picture.linkHref && isImageFileLink(picture.linkHref, pageUrl) ? absoluteLink(picture.linkHref, pageUrl) : null;
+  const largest = absoluteLink(bestFromSrcset(picture.srcset, ""), pageUrl);
+  const links: string[] = [];
+  for (const link of [linked, largest, shown]) {
+    if (link && !links.includes(link)) links.push(link);
+  }
+  return links;
 }
 
 const IMAGE_FILE = /\.(jpe?g|png|gif|webp|avif)$/i;
