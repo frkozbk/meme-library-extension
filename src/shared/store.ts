@@ -3,7 +3,7 @@
 // In Chromium the storage area is closed to content scripts (see
 // lockStorage), so the token is never within reach of a web page.
 
-import type { KeywordCountDto, LibraryDto, MemeKind, UserDto } from "../../../src/lib/types";
+import type { KeywordCountDto, LibraryDto, MemeKind, UserDto } from "../../web/lib/types";
 import { api } from "./browser";
 import { DEFAULT_APP_URL, RECENT_LIMIT } from "./config";
 

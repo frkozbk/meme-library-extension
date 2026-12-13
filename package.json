@@ -1,0 +1,24 @@
+{
+  "name": "meme-library-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Meme Library browser extension for Chrome, Edge and Firefox",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync:web": "node scripts/sync-web.mjs",
+    "check:web": "node scripts/sync-web.mjs --check",
+    "e2e": "node scripts/e2e.mjs",
+    "check:live": "node scripts/check-live-sites.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^20",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  }
+}

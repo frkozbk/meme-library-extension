@@ -4,7 +4,7 @@
 // the first suggestion, Enter saves, Esc clears the typing and then closes.
 // The keyword rules themselves are the app's own (src/lib/keywords.ts).
 
-import { normalizeKeywords, splitKeywordInput, type KeywordCount } from "../../../src/lib/keywords";
+import { normalizeKeywords, splitKeywordInput, type KeywordCount } from "../../web/lib/keywords";
 
 export type BoxState = {
   /** The chips. */

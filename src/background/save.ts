@@ -3,7 +3,7 @@
 // app's server), and then uploaded to the library. Posts and video pages are
 // handed to the app as a link, with what was seen on the page as a hint.
 
-import type { SaveResult } from "../../../src/lib/types";
+import type { SaveResult } from "../../web/lib/types";
 import { AppError, importLink, loadMe, setKeywords, uploadFile } from "../shared/app-api";
 import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from "../shared/config";
 import { fileNameFor, isWebLink } from "../shared/links";

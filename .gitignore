@@ -1,0 +1,13 @@
+/node_modules
+
+# the built extension (npm run build)
+/dist/
+
+# typescript
+*.tsbuildinfo
+
+# screenshots of the live-site check, when asked for
+/.output/
+
+.DS_Store
+npm-debug.log*

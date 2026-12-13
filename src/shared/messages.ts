@@ -13,8 +13,8 @@
 // What a page script is told never contains anything from the person's
 // library. Keywords and saved memes go to the keyword box only.
 
-import type { ImportHint } from "../../../src/lib/importers/types";
-import type { KeywordCountDto, MemeKind } from "../../../src/lib/types";
+import type { ImportHint } from "../../web/lib/importers/types";
+import type { KeywordCountDto, MemeKind } from "../../web/lib/types";
 import type { PostSite } from "./sites";
 
 export type { ImportHint, KeywordCountDto };

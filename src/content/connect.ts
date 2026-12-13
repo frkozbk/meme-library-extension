@@ -13,7 +13,7 @@ import {
   extensionMessage,
   isPageMessage,
   type ExtensionBody,
-} from "../../../src/components/extension/connect-protocol";
+} from "../../web/components/extension/connect-protocol";
 import { ask } from "../shared/browser";
 import type { ConnectHello, ConnectReturn, Done } from "../shared/messages";
 

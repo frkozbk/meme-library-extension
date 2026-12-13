@@ -3,7 +3,7 @@
 // an event page; both are started when something happens and stop again, so
 // nothing is kept in variables between events.
 
-import { CONNECT_PATH, TOKEN_SHAPE } from "../../../src/components/extension/connect-protocol";
+import { CONNECT_PATH, TOKEN_SHAPE } from "../../web/components/extension/connect-protocol";
 import { AppError, loadMe, loadThumbnail } from "../shared/app-api";
 import { api, browserName } from "../shared/browser";
 import { connectMatchPatterns, isAppPage } from "../shared/links";

@@ -11,8 +11,8 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["chrome", "node"],
     "paths": {
-      "@/*": ["../src/*"]
+      "@/*": ["./web/*"]
     }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "web"]
 }

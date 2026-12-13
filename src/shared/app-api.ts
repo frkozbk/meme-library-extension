@@ -2,7 +2,7 @@
 // Authorization header and nothing else: the website's own login cookie is
 // never sent (credentials: "omit"). Used by the background and the popup only.
 
-import type { ImportResult, MeDto, MemeDto, SaveResult } from "../../../src/lib/types";
+import type { ImportResult, MeDto, MemeDto, SaveResult } from "../../web/lib/types";
 import { clampHint, clampText, MAX_LINK_LENGTH, MAX_TITLE_LENGTH } from "./clamp";
 import type { FailureCode, ImportHint } from "./messages";
 import { forgetAccount, write, type Connection, type Me } from "./store";

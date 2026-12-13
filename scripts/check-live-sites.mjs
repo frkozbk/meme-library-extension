@@ -2,9 +2,9 @@
 // what the extension finds there. It needs the internet, so it is not part of
 // `npm test` or `npm run e2e`; run it by hand when a site may have changed:
 //
-//   npm run build:extension
-//   node extension/scripts/check-live-sites.mjs            (prints a report)
-//   node extension/scripts/check-live-sites.mjs --shots=some/folder
+//   npm run build
+//   npm run check:live                          (prints a report)
+//   npm run check:live -- --shots=some/folder
 //
 // Nothing is logged into and nothing is saved anywhere: the extension is
 // pointed at a stand-in "library" inside this script that only writes down
@@ -17,8 +17,8 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const extension = path.join(root, "extension/dist/chrome");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const extension = path.join(root, "dist/chrome");
 const shots = process.argv.find((arg) => arg.startsWith("--shots="))?.slice("--shots=".length);
 const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice("--only=".length).split(",");
 const PORT = 4688;
