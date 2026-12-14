@@ -62,10 +62,13 @@ Options: `npm run build -- --no-check` skips the type check;
 `-- --app=https://your.address` builds with another default app address.
 
 **The app's address.** The extension needs to know where the app lives. The
-default is `http://localhost:3000`, set by one constant, `DEFAULT_APP_URL` in
-`src/shared/config.ts`. Change that constant (or build with `--app=`)
-when the app gets its real address. Anyone can also change it in the popup:
-gear icon, "Meme Library address".
+default is the production site on Railway,
+`https://web-production-d0cbd1c7.up.railway.app`, set by one constant,
+`DEFAULT_APP_URL` in `src/shared/config.ts`. Change that constant when the app
+gets its own domain. To use the extension with another copy of the app, build
+with `--app=`: `--app=https://web-dev-ae87965a.up.railway.app` for the Railway dev
+environment, `--app=http://localhost:3000` for `npm run dev`. Anyone can also
+change it in the popup: gear icon, "Meme Library address".
 
 ## Load it into a browser
 

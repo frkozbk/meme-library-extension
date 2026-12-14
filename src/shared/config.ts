@@ -4,11 +4,11 @@ declare const __APP_URL__: string | undefined;
 declare const __TARGET__: "chrome" | "firefox" | undefined;
 
 /**
- * Where the Meme Library app lives. This is the one constant to change when the
- * app gets its real address (or pass --app=https://… to the build script).
- * People can also change it in the popup's settings.
+ * Where the Meme Library app lives: the production site on Railway. Change this when the
+ * app gets its own domain (or pass --app=https://… to the build script; --app=http://localhost:3000
+ * for a local app). People can also change it in the popup's settings.
  */
-export const DEFAULT_APP_URL: string = typeof __APP_URL__ === "string" && __APP_URL__ ? __APP_URL__ : "http://localhost:3000";
+export const DEFAULT_APP_URL: string = typeof __APP_URL__ === "string" && __APP_URL__ ? __APP_URL__ : "https://web-production-d0cbd1c7.up.railway.app";
 
 /** Which build this is. The Chrome build also runs in Edge and other Chromium browsers. */
 export const BUILD_TARGET: "chrome" | "firefox" = typeof __TARGET__ === "string" ? __TARGET__ : "chrome";

@@ -19,9 +19,10 @@ into the browser as an unpacked extension, then press **Connect** in its popup.
 The steps for each browser, and everything else, are in
 [docs/extension.md](docs/extension.md).
 
-The extension talks to the app at `http://localhost:3000` unless told
-otherwise: build with `npm run build -- --app=https://your.address`, or change
-the address in the popup's settings.
+The extension talks to the app's production site on Railway
+(`https://web-production-d0cbd1c7.up.railway.app`) unless told otherwise: build
+with `npm run build -- --app=http://localhost:3000` for a local app (or the dev
+environment's address), or change the address in the popup's settings.
 
 ## Commands
 
